@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>One Click FontSystem</title>
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --bg: #1e1e1e;
+      --surface: #2d2d2d;
+      --text: #ffffff;
+      --text-secondary: #a1a1aa;
+      --border: #3f3f46;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      box-sizing: border-box;
+    }
+
+    h2 {
+      margin: 0 0 24px 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+      position: relative;
+      /* Context for suggestions */
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      box-sizing: border-box;
+      transition: border-color 0.2s;
+    }
+
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      cursor: pointer;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--primary);
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    button:hover {
+      background-color: var(--primary-hover);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .footer {
+      margin-top: auto;
+      text-align: center;
+      padding-top: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .credits {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+    }
+
+    .credits:hover {
+      opacity: 1;
+    }
+
+    .language-toggle {
+      display: flex;
+      gap: 12px;
+    }
+
+    .lang-btn {
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      opacity: 0.5;
+      transition: opacity 0.2s, transform 0.1s;
+      padding: 0;
+    }
+
+    .lang-btn:hover,
+    .lang-btn.active {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+
+    /* Suggestions Styling */
+    .suggestions {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-top: 4px;
+      max-height: 150px;
+      overflow-y: auto;
+      z-index: 100;
+      list-style: none;
+      padding: 0;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .suggestions.visible {
+      display: block;
+    }
+
+    .suggestions li {
+      padding: 10px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--text);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .suggestions li:last-child {
+      border-bottom: none;
+    }
+
+    .suggestions li:hover {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    /* Scrollbar styling */
+    .suggestions::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .suggestions::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    .suggestions::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    /* Light Mode */
+    [data-theme="light"] {
+      --bg: #ffffff;
+      --surface: #f3f4f6;
+      --text: #1f2937;
+      --text-secondary: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      gap: 12px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .theme-toggle {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-secondary);
+      padding: 0;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      transition: color 0.2s, background-color 0.2s;
+      flex-shrink: 0;
+    }
+
+    .theme-toggle:hover {
+      color: var(--text);
+      background-color: var(--surface);
+    }
+
+    .theme-icon {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: block;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="accent-line"></div>
+  <div class="header-row">
+    <h2 data-i18n="title">Configuration des Polices</h2>
+    <button id="themeToggle" class="theme-toggle" aria-label="Toggle dark mode">
+      <!-- Default Moon Icon -->
+      <svg class="theme-icon moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+      <!-- Sun Icon (Hidden by default) -->
+      <svg class="theme-icon sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="display:none">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+    </button>
+  </div>
+
+  <div class="form-group">
+    <label for="primaryFont" data-i18n="primaryLabel">Primary Font (Headings)</label>
+    <input id="primaryFont" type="text" value="Inter" placeholder="e.g. Inter" autocomplete="off">
+
+    <!-- Primary Bold Only Toggle -->
+    <div class="checkbox-group" style="display: flex; align-items: center; gap: 8px; margin-top: 8px;">
+      <input type="checkbox" id="primaryBoldOnly" style="width: auto;">
+      <label for="primaryBoldOnly" style="margin: 0; display: flex; align-items: center; gap: 6px; cursor: pointer;">
+        <span data-i18n="boldOnlyLabel" style="font-size: 11px; opacity: 0.8;">Gras uniquement</span>
+        <div class="tooltip-container">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.6;">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <div class="tooltip" data-i18n="boldOnlyTooltip">Séléctionnez cette option si votre police n'intégre pas de
+            variante Regular</div>
+        </div>
+      </label>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label for="secondaryFont" data-i18n="secondaryLabel">Secondary Font (Body)</label>
+    <input id="secondaryFont" type="text" value="Roboto" placeholder="e.g. Roboto" autocomplete="off">
+
+    <!-- Secondary Bold Only Toggle -->
+    <div class="checkbox-group" style="display: flex; align-items: center; gap: 8px; margin-top: 8px;">
+      <input type="checkbox" id="secondaryBoldOnly" style="width: auto;">
+      <label for="secondaryBoldOnly" style="margin: 0; display: flex; align-items: center; gap: 6px; cursor: pointer;">
+        <span data-i18n="boldOnlyLabel" style="font-size: 11px; opacity: 0.8;">Gras uniquement</span>
+        <div class="tooltip-container">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.6;">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <div class="tooltip" data-i18n="boldOnlyTooltip">Séléctionnez cette option si votre police n'intégre pas de
+            variante Regular</div>
+        </div>
+      </label>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label for="platform" data-i18n="platformLabel">Platform</label>
+    <select id="platform">
+      <option value="mobile" data-i18n="mobileOption">Mobile</option>
+    </select>
+  </div>
+
+  <button id="create" data-i18n="createBtn">Create System</button>
+
+  <div class="footer">
+    <div class="language-toggle">
+      <button class="lang-btn" data-lang="en">🇺🇸</button>
+      <button class="lang-btn active" data-lang="fr">🇫🇷</button>
+    </div>
+    <a href="https://instagram.com/leobecomeadesigner" target="_blank" class="credits"
+      data-i18n="credits">@leobecomeadesigner</a>
+  </div>
+
+  <style>
+    /* Tooltip Styles */
+    .tooltip-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .tooltip {
+      visibility: hidden;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-align: center;
+      padding: 8px;
+      border-radius: 6px;
+      position: absolute;
+      z-index: 10;
+      bottom: 125%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 200px;
+      font-size: 11px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+    }
+
+    .tooltip-container:hover .tooltip {
+      visibility: visible;
+      opacity: 1;
+    }
+  </style>
+
+  <script>
+    const translations = {
+      en: {
+        title: "Font System Setup",
+        primaryLabel: "Primary Font (Headings)",
+        secondaryLabel: "Secondary Font (Body)",
+        boldOnlyLabel: "Bold Only",
+        boldOnlyTooltip: "Select this option if your font only has Bold variants",
+        platformLabel: "Platform",
+        mobileOption: "Mobile",
+        createBtn: "Create System",
+        credits: "@leobecomeadesigner"
+      },
+      fr: {
+        title: "Configuration des Polices",
+        primaryLabel: "Police Principale (Titres)",
+        secondaryLabel: "Police Secondaire (Corps)",
+        boldOnlyLabel: "Gras uniquement",
+        boldOnlyTooltip: "Séléctionnez cette option si votre police n'intégre pas de variante Regular",
+        platformLabel: "Plateforme",
+        mobileOption: "Mobile",
+        createBtn: "Créer le Système",
+        credits: "@leobecomeadesigner"
+      }
+    };
+
+    const updateLanguage = (lang) => {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[lang] && translations[lang][key]) {
+          el.innerText = translations[lang][key];
+        }
+      });
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+      });
+    };
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.onclick = () => updateLanguage(btn.getAttribute('data-lang'));
+    });
+
+    // Font Autocomplete Logic
+    let availableFonts = [];
+
+    window.onmessage = (event) => {
+      const msg = event.data.pluginMessage;
+      if (msg && msg.type === 'load-fonts') {
+        availableFonts = msg.fonts;
+      }
+    };
+
+    function setupAutocomplete(inputId) {
+      const input = document.getElementById(inputId);
+      // Create suggestion box
+      const suggestionBox = document.createElement('ul');
+      suggestionBox.className = 'suggestions';
+      input.parentNode.appendChild(suggestionBox);
+
+      const closeSuggestions = () => {
+        suggestionBox.classList.remove('visible');
+        suggestionBox.innerHTML = '';
+      };
+
+      input.addEventListener('input', () => {
+        const val = input.value.trim().toLowerCase();
+        closeSuggestions();
+
+        if (!val || availableFonts.length === 0) return;
+
+        // Filter fonts - limit to 30 for performance
+        // Prioritize startsWith, then includes
+        const matches = availableFonts
+          .filter(f => f.toLowerCase().includes(val))
+          .sort((a, b) => {
+            const aStarts = a.toLowerCase().startsWith(val);
+            const bStarts = b.toLowerCase().startsWith(val);
+            if (aStarts && !bStarts) return -1;
+            if (!aStarts && bStarts) return 1;
+            return a.localeCompare(b);
+          })
+          .slice(0, 30);
+
+        if (matches.length > 0) {
+          matches.forEach(font => {
+            const li = document.createElement('li');
+            li.textContent = font;
+            li.addEventListener('click', () => {
+              input.value = font;
+              closeSuggestions();
+            });
+            suggestionBox.appendChild(li);
+          });
+          suggestionBox.classList.add('visible');
+        }
+      });
+
+      // Handle click outside to close
+      document.addEventListener('click', (e) => {
+        if (e.target !== input) {
+          closeSuggestions();
+        }
+      });
+    }
+
+    // Initialize
+    updateLanguage('fr');
+    setupAutocomplete('primaryFont');
+    setupAutocomplete('secondaryFont');
+
+    // Theme Toggle Logic
+    const themeToggle = document.getElementById('themeToggle');
+    const moonIcon = document.querySelector('.moon');
+    const sunIcon = document.querySelector('.sun');
+    const body = document.body;
+
+    themeToggle.onclick = () => {
+      const isDark = body.getAttribute('data-theme') !== 'light';
+      if (isDark) {
+        body.setAttribute('data-theme', 'light');
+        moonIcon.style.display = 'none';
+        sunIcon.style.display = 'block';
+      } else {
+        body.setAttribute('data-theme', 'dark');
+        moonIcon.style.display = 'block';
+        sunIcon.style.display = 'none';
+      }
+    };
+
+    document.getElementById('create').onclick = () => {
+      const primaryFont = document.getElementById('primaryFont').value;
+      const secondaryFont = document.getElementById('secondaryFont').value;
+      const platform = document.getElementById('platform').value;
+      const primaryBoldOnly = document.getElementById('primaryBoldOnly').checked;
+      const secondaryBoldOnly = document.getElementById('secondaryBoldOnly').checked;
+
+      // Get current theme state from body attribute
+      const theme = document.body.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+
+      // Get active language
+      const language = document.querySelector('.lang-btn.active').getAttribute('data-lang') || 'en';
+
+      parent.postMessage({
+        pluginMessage: {
+          type: 'create-system',
+          primaryFont,
+          secondaryFont,
+          platform,
+          primaryBoldOnly,
+          secondaryBoldOnly,
+          theme,
+          language
+        }
+      }, '*')
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,88 @@
+{
+    "mainFont": "Inter",
+    "secondaryFont": "Roboto",
+    "mainFontStyles": {
+        "h1": {
+            "size": 38,
+            "label": "Titre 1 - 38px :",
+            "styles": [
+                "Titre",
+                "TitreBarré",
+                "TitreGras",
+                "TitreGrasBarré"
+            ]
+        },
+        "h2": {
+            "size": 32,
+            "label": "Titre 2 - 32px :",
+            "styles": [
+                "Titre",
+                "TitreBarré",
+                "TitreGras",
+                "TitreGrasBarré"
+            ]
+        },
+        "h3": {
+            "size": 24,
+            "label": "Titre 3 - 24px :",
+            "styles": [
+                "Titre",
+                "TitreBarré",
+                "TitreGras",
+                "TitreGrasBarré"
+            ]
+        },
+        "h4": {
+            "size": 20,
+            "label": "Titre 4 - 20px :",
+            "styles": [
+                "Titre",
+                "TitreBarré",
+                "TitreGras",
+                "TitreGrasBarré"
+            ]
+        }
+    },
+    "secondaryFontStyles": {
+        "p1": {
+            "size": 20,
+            "label": "Paragraphe 1 - 20px :",
+            "styles": [
+                "Paragraphe",
+                "ParagrapheBarré",
+                "ParagrapheGras",
+                "ParagrapheGrasBarré"
+            ]
+        },
+        "p2": {
+            "size": 16,
+            "label": "Paragraphe 2 - 16px :",
+            "styles": [
+                "Paragraphe",
+                "ParagrapheBarré",
+                "ParagrapheGras",
+                "ParagrapheGrasBarré"
+            ]
+        },
+        "p3": {
+            "size": 15,
+            "label": "Paragraphe 3 - 15px :",
+            "styles": [
+                "Paragraphe",
+                "ParagrapheBarré",
+                "ParagrapheGras",
+                "ParagrapheGrasBarré"
+            ]
+        },
+        "l": {
+            "size": 12,
+            "label": "Lien - 12px :",
+            "styles": [
+                "Lien",
+                "LienBarré",
+                "LienGras",
+                "LienGrasBarré"
+            ]
+        }
+    }
+}
